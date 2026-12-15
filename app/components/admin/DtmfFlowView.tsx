@@ -36,6 +36,7 @@ export default function DtmfFlowView() {
   const [options, setOptions] = useState<DtmfOption[]>([]);
   const [waitSeconds, setWaitSeconds] = useState<number>(15);
   const [noResponseMessage, setNoResponseMessage] = useState("No Response");
+  const [updatedBy, setUpdatedBy] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
@@ -52,6 +53,7 @@ export default function DtmfFlowView() {
     setOptions(Array.isArray(flow.options) ? flow.options : []);
     setWaitSeconds(Number(flow.waitSeconds || 15));
     setNoResponseMessage(flow.noResponseMessage || "No Response");
+    setUpdatedBy(flow.updatedBy || null);
     setUpdatedAt(flow.updatedAt || null);
   };
 
@@ -289,8 +291,8 @@ export default function DtmfFlowView() {
               <span>Write IVR Calling Content (Text)</span>
             </h2>
             {updatedAt && updatedAt !== new Date(0).toISOString() && (
-              <span className="text-[10px] text-slate-400">
-                Last saved: {new Date(updatedAt).toLocaleString()}
+              <span className="text-[10px] text-slate-500">
+                Operated by <b>{updatedBy || "Admin"}</b> • {new Date(updatedAt).toLocaleString()}
               </span>
             )}
           </div>

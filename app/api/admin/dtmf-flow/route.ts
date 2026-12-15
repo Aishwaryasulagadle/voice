@@ -17,9 +17,12 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   try {
-    await requireSession("admin");
+    const admin = await requireSession("admin");
     const body = await req.json();
-    const saved = await saveDtmfFlow(body || {});
+    const saved = await saveDtmfFlow({
+      ...(body || {}),
+      updatedBy: `${admin.name} (${admin.email})`,
+    });
     return NextResponse.json({ success: true, flow: saved });
   } catch (err) {
     return handleApiError(err, "PUT /api/admin/dtmf-flow");
@@ -28,13 +31,19 @@ export async function PUT(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireSession("admin");
+    const admin = await requireSession("admin");
     const body = await req.json().catch(() => ({}));
     if (body?.action === "reset") {
-      const saved = await saveDtmfFlow(DEFAULT_DTMF_FLOW);
+      const saved = await saveDtmfFlow({
+        ...DEFAULT_DTMF_FLOW,
+        updatedBy: `${admin.name} (${admin.email})`,
+      });
       return NextResponse.json({ success: true, flow: saved });
     }
-    const saved = await saveDtmfFlow(body || {});
+    const saved = await saveDtmfFlow({
+      ...(body || {}),
+      updatedBy: `${admin.name} (${admin.email})`,
+    });
     return NextResponse.json({ success: true, flow: saved });
   } catch (err) {
     return handleApiError(err, "POST /api/admin/dtmf-flow");

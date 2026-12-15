@@ -17,6 +17,7 @@ export interface DtmfFlowConfig {
   options: DtmfOption[];
   waitSeconds: number;
   noResponseMessage: string;
+  updatedBy: string;
   updatedAt: string;
 }
 
@@ -50,6 +51,7 @@ export const DEFAULT_DTMF_FLOW: DtmfFlowConfig = {
   ],
   waitSeconds: 15,
   noResponseMessage: "No Response",
+  updatedBy: "Admin IVR",
   updatedAt: new Date(0).toISOString(),
 };
 
@@ -88,6 +90,7 @@ export async function getActiveDtmfFlow(): Promise<DtmfFlowConfig> {
       options,
       waitSeconds: Math.min(300, Math.max(5, Number(val.waitSeconds || 15))),
       noResponseMessage: String(val.noResponseMessage || "No Response"),
+      updatedBy: String(val.updatedBy || "Admin IVR"),
       updatedAt: rows[0]?.updated_at
         ? new Date(rows[0].updated_at).toISOString()
         : new Date().toISOString(),
@@ -136,6 +139,7 @@ export async function saveDtmfFlow(input: Partial<DtmfFlowConfig>): Promise<Dtmf
     options,
     waitSeconds: Math.min(300, Math.max(5, Number(input.waitSeconds || 15))),
     noResponseMessage: String(input.noResponseMessage || "No Response").trim(),
+    updatedBy: String(input.updatedBy || "Admin IVR").trim(),
     updatedAt: new Date().toISOString(),
   };
 

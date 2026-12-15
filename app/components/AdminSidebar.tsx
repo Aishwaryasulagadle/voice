@@ -27,7 +27,7 @@ const IVR_ITEMS = [
 ];
 
 const ADMIN_ITEMS = [
-  { href: "/admin", label: "Dashboard Overview", icon: LayoutDashboard },
+  { href: "/admin", label: "Admin Overview", icon: LayoutDashboard },
   { href: "/admin/dtmf-flow", label: "DTMF Flow & Content", icon: Grid },
   { href: "/admin/contacts", label: "Customer Contacts", icon: Users },
   { href: "/admin/campaigns", label: "AI Outbound Campaigns", icon: PhoneOutgoing },
@@ -74,8 +74,8 @@ export default function AdminSidebar({
     const active =
       item.href === "/"
         ? pathname === "/"
-        : item.href === "/admin"
-        ? pathname === "/admin" || pathname === "/dashboard"
+        : item.href === "/dashboard"
+        ? pathname === "/dashboard" || pathname === "/admin"
         : pathname === item.href || pathname.startsWith(item.href + "/");
 
     return (

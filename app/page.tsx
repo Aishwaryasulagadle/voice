@@ -1,7 +1,6 @@
 import Link from "next/link";
 import VoiceAgent from "@/app/components/VoiceAgent";
 import ExotelIvrPanel from "@/app/components/ExotelIvrPanel";
-import AdminSidebar from "@/app/components/AdminSidebar";
 import {
   Sparkles,
   Mic,
@@ -11,13 +10,12 @@ import {
   ShieldCheck,
   PhoneOutgoing,
   Briefcase,
+  LayoutDashboard,
 } from "lucide-react";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-black text-blue-50 bg-grid-pattern flex flex-col lg:flex-row selection:bg-blue-600/40 selection:text-white">
-      <AdminSidebar />
-      <main className="relative flex-1 min-w-0 flex flex-col items-center justify-between p-4 sm:p-6 md:p-10 overflow-hidden">
+    <main className="relative min-h-screen flex flex-col items-center justify-between p-4 sm:p-6 md:p-10 overflow-hidden bg-black text-blue-50 selection:bg-blue-600/40 selection:text-white bg-grid-pattern">
       {/* High-Tech Electric Blue Ambient Backdrops */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[500px] bg-gradient-to-b from-blue-600/20 via-blue-900/10 to-transparent blur-[120px] pointer-events-none rounded-full" />
       <div className="absolute top-1/4 -right-20 w-[550px] h-[550px] bg-blue-700/15 blur-[140px] pointer-events-none rounded-full" />
@@ -55,6 +53,13 @@ export default function Home() {
             <Globe2 className="w-3.5 h-3.5 text-sky-400" />
             <span>Marathi • Hindi • English</span>
           </div>
+          <Link
+            href="/dashboard"
+            className="flex items-center space-x-1.5 text-xs font-bold text-blue-100 bg-blue-950/80 hover:bg-blue-900/80 border border-blue-700/50 px-3.5 py-2 rounded-xl transition-all"
+          >
+            <LayoutDashboard className="w-3.5 h-3.5 text-sky-400" />
+            <span>Dashboard</span>
+          </Link>
           <Link
             href="/admin/login"
             className="flex items-center space-x-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 px-3.5 py-2 rounded-xl shadow-lg shadow-blue-950/60 transition-all"
@@ -128,7 +133,6 @@ export default function Home() {
           <span>Fast Voice STT & TTS Pipeline</span>
         </div>
       </footer>
-      </main>
-    </div>
+    </main>
   );
 }

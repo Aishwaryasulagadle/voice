@@ -453,7 +453,7 @@ export async function saveLeadToNeon(lead: LeadRecord) {
     const normalizedPhone = phone ? normalizePhoneNumber(phone) : null;
 
     if (normalizedPhone) {
-      const { lead: canonicalLead } = await ensureCustomerAndLead({
+      const { customer, lead: canonicalLead } = await ensureCustomerAndLead({
         name: name || "Inbound Caller",
         phone: phone!,
         email,
@@ -469,13 +469,58 @@ export async function saveLeadToNeon(lead: LeadRecord) {
           preferred_day = COALESCE(${preferred_day}, preferred_day),
           preferred_time = COALESCE(${preferred_time}, preferred_time),
           meeting_topic = COALESCE(${meeting_topic}, meeting_topic),
+          interested_service = COALESCE(interested_service, ${meeting_topic}),
           summary = COALESCE(${summary}, summary),
           language = COALESCE(${language}, language),
           updated_at = CURRENT_TIMESTAMP
         WHERE id = ${canonicalLead.id}
         RETURNING *;
       `;
-      return updated[0];
+
+      const savedLead = updated[0];
+      if (savedLead && !savedLead.assigned_executive_id) {
+        const settingRows = await sql`
+          SELECT value FROM app_settings WHERE key = 'auto_assign_leads' LIMIT 1;
+        `;
+        const autoEnabled = Boolean(settingRows[0]?.value?.enabled ?? true);
+        if (autoEnabled) {
+          const execRows = await sql`
+            SELECT id FROM sales_executives
+            WHERE role = 'executive' AND is_active = true AND auto_assign_enabled = true
+            ORDER BY last_assigned_at ASC NULLS FIRST, id ASC
+            LIMIT 1;
+          `;
+          if (execRows[0]) {
+            const execId = execRows[0].id;
+            const assignedRows = await sql`
+              UPDATE leads
+              SET assigned_executive_id = ${execId},
+                  assigned_at = CURRENT_TIMESTAMP,
+                  lead_status = CASE
+                    WHEN lead_status IN ('New Lead', 'Interested') OR lead_status IS NULL THEN 'Assigned'
+                    ELSE lead_status
+                  END,
+                  updated_at = CURRENT_TIMESTAMP
+              WHERE id = ${savedLead.id}
+              RETURNING *;
+            `;
+            await sql`
+              UPDATE sales_executives SET last_assigned_at = CURRENT_TIMESTAMP WHERE id = ${execId};
+            `;
+            await sql`
+              INSERT INTO lead_assignments (
+                lead_id, customer_id, executive_id, assignment_mode, assigned_by, notes
+              ) VALUES (
+                ${savedLead.id}, ${customer.id}, ${execId}, 'auto', 'ai_voice_agent',
+                'Automatically sent from AI Voice Agent conversation'
+              );
+            `;
+            return assignedRows[0] || savedLead;
+          }
+        }
+      }
+
+      return savedLead;
     }
 
     const result = await sql`

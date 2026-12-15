@@ -15,6 +15,7 @@ export interface DtmfFlowConfig {
   imageDataUrl: string | null;
   imageName: string | null;
   options: DtmfOption[];
+  waitSeconds: number;
   noResponseMessage: string;
   updatedAt: string;
 }
@@ -47,6 +48,7 @@ export const DEFAULT_DTMF_FLOW: DtmfFlowConfig = {
       enabled: true,
     },
   ],
+  waitSeconds: 15,
   noResponseMessage: "No Response",
   updatedAt: new Date(0).toISOString(),
 };
@@ -84,6 +86,7 @@ export async function getActiveDtmfFlow(): Promise<DtmfFlowConfig> {
       imageDataUrl: typeof val.imageDataUrl === "string" && val.imageDataUrl ? val.imageDataUrl : null,
       imageName: typeof val.imageName === "string" && val.imageName ? val.imageName : null,
       options,
+      waitSeconds: Math.min(300, Math.max(5, Number(val.waitSeconds || 15))),
       noResponseMessage: String(val.noResponseMessage || "No Response"),
       updatedAt: rows[0]?.updated_at
         ? new Date(rows[0].updated_at).toISOString()
@@ -131,6 +134,7 @@ export async function saveDtmfFlow(input: Partial<DtmfFlowConfig>): Promise<Dtmf
     imageDataUrl,
     imageName: imageDataUrl ? String(input.imageName || "ivr-content-image") : null,
     options,
+    waitSeconds: Math.min(300, Math.max(5, Number(input.waitSeconds || 15))),
     noResponseMessage: String(input.noResponseMessage || "No Response").trim(),
     updatedAt: new Date().toISOString(),
   };

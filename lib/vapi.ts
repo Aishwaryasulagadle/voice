@@ -114,6 +114,7 @@ export async function initiateVapiOutboundCall(
 
   const assistantOverrides: Record<string, any> = {
     firstMessage: dtmfFlow.greetingText || OUTBOUND_AGENT_FIRST_MESSAGE,
+    silenceTimeoutSeconds: Math.min(3600, Math.max(5, Number(dtmfFlow.waitSeconds || 15))),
     keypadInputPlan: {
       enabled: true,
       timeoutSeconds: 2,

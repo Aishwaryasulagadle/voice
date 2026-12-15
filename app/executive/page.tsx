@@ -23,6 +23,8 @@ import {
   Square,
   Upload,
   Disc,
+  Radio,
+  Bot,
 } from "lucide-react";
 import {
   CallStatusBadge,
@@ -57,10 +59,12 @@ export default function SalesExecutiveDashboardPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [serviceFilter, setServiceFilter] = useState("");
   const [recordCallsEnabled, setRecordCallsEnabled] = useState(true);
+  const [liveSync, setLiveSync] = useState(true);
   const [recordingLeadId, setRecordingLeadId] = useState<number | null>(null);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [uploadingRecLeadId, setUploadingRecLeadId] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const prevLeadCountRef = useRef<number | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -77,8 +81,20 @@ export default function SalesExecutiveDashboardPage() {
       }
       const data = await res.json();
       if (res.ok) {
+        const nextLeads = data.leads || [];
+        if (
+          prevLeadCountRef.current !== null &&
+          nextLeads.length > prevLeadCountRef.current
+        ) {
+          const diff = nextLeads.length - prevLeadCountRef.current;
+          setFeedback({
+            type: "ok",
+            text: `${diff} new customer lead${diff > 1 ? "s" : ""} automatically received from AI Voice Agent!`,
+          });
+        }
+        prevLeadCountRef.current = nextLeads.length;
         setExecutive(data.executive);
-        setLeads(data.leads || []);
+        setLeads(nextLeads);
         setExotelConfig(data.exotelConfig || null);
       }
     } finally {
@@ -95,6 +111,12 @@ export default function SalesExecutiveDashboardPage() {
       }
     };
   }, [loadLeads]);
+
+  useEffect(() => {
+    if (!liveSync) return;
+    const t = setInterval(loadLeads, 4000);
+    return () => clearInterval(t);
+  }, [liveSync, loadLeads]);
 
   const blobToDataUrl = (blob: Blob): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -307,6 +329,19 @@ export default function SalesExecutiveDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLiveSync((v) => !v)}
+              className={`px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 ${
+                liveSync
+                  ? "bg-emerald-950/70 border-emerald-500/50 text-emerald-300"
+                  : "bg-blue-950/50 border-blue-900/60 text-blue-300"
+              }`}
+              title="Automatically receive new leads from AI Voice Agent"
+            >
+              <Radio className={`w-3.5 h-3.5 ${liveSync ? "animate-pulse text-emerald-400" : ""}`} />
+              <span>{liveSync ? "Auto-Receive ON" : "Auto-Receive OFF"}</span>
+            </button>
             {executive?.role === "admin" && (
               <Link
                 href="/admin"
@@ -560,6 +595,52 @@ export default function SalesExecutiveDashboardPage() {
                     )}
                   </div>
                 </div>
+
+                {/* Data Automatically Received from AI Voice Agent */}
+                {(lead.ai_summary ||
+                  lead.lead_summary ||
+                  lead.ai_transcript ||
+                  lead.meeting_topic ||
+                  lead.preferred_day ||
+                  lead.customer_email) && (
+                  <div className="p-3.5 rounded-2xl bg-sky-950/20 border border-sky-800/40 flex flex-col gap-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-sky-300 flex items-center gap-1.5">
+                        <Bot className="w-3.5 h-3.5" />
+                        <span>AI Voice Agent Captured Details</span>
+                      </span>
+                      {lead.source && (
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-950 text-blue-200 border border-blue-800/60 uppercase">
+                          {lead.source}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-3 text-[11px] text-blue-200/80">
+                      {lead.customer_email && <span>Email: <b>{lead.customer_email}</b></span>}
+                      {lead.meeting_topic && <span>Topic: <b>{lead.meeting_topic}</b></span>}
+                      {(lead.preferred_day || lead.preferred_time) && (
+                        <span>
+                          Preferred Slot: <b>{lead.preferred_day || ""} {lead.preferred_time || ""}</b>
+                        </span>
+                      )}
+                    </div>
+                    {(lead.ai_summary || lead.lead_summary) && (
+                      <p className="text-[11px] text-blue-100 leading-relaxed">
+                        {lead.ai_summary || lead.lead_summary}
+                      </p>
+                    )}
+                    {lead.ai_transcript && (
+                      <details className="text-[11px] text-blue-300/80">
+                        <summary className="cursor-pointer font-semibold text-sky-300 hover:underline">
+                          View AI Call Transcript
+                        </summary>
+                        <pre className="mt-1.5 p-2.5 rounded-xl bg-black/60 border border-blue-950 whitespace-pre-wrap font-sans text-[11px] text-blue-100 max-h-40 overflow-y-auto">
+                          {lead.ai_transcript}
+                        </pre>
+                      </details>
+                    )}
+                  </div>
+                )}
 
                 {/* Executive Call Recordings & Voice Memo Recorder */}
                 <div className="p-4 rounded-2xl bg-blue-950/20 border border-blue-900/50 flex flex-col gap-3">

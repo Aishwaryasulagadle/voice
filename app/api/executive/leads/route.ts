@@ -25,9 +25,14 @@ export async function GET() {
               COALESCE(c.name, l.name) AS customer_name,
               COALESCE(c.phone, l.phone) AS customer_phone,
               COALESCE(c.normalized_phone, l.normalized_phone) AS normalized_phone,
-              c.email AS customer_email,
+              COALESCE(c.email, l.email) AS customer_email,
               l.selected_button,
-              l.interested_service,
+              COALESCE(l.interested_service, l.meeting_topic) AS interested_service,
+              l.meeting_topic,
+              l.preferred_day,
+              l.preferred_time,
+              l.summary AS lead_summary,
+              l.source,
               l.lead_status,
               l.assigned_executive_id,
               l.assigned_at,
@@ -35,12 +40,14 @@ export async function GET() {
               ai_call.call_status AS ai_call_status,
               ai_call.recording_url AS ai_recording_url,
               ai_call.created_at AS ai_call_date,
-              ai_call.duration_seconds AS ai_call_duration
+              ai_call.duration_seconds AS ai_call_duration,
+              ai_call.summary AS ai_summary,
+              ai_call.transcript AS ai_transcript
             FROM leads l
             JOIN customers c ON c.id = l.customer_id
             LEFT JOIN sales_executives se ON se.id = l.assigned_executive_id
             LEFT JOIN LATERAL (
-              SELECT call_status, recording_url, created_at, duration_seconds
+              SELECT call_status, recording_url, created_at, duration_seconds, summary, transcript
               FROM call_records
               WHERE lead_id = l.id AND call_type = 'ai_outbound'
               ORDER BY created_at DESC
@@ -57,9 +64,14 @@ export async function GET() {
               COALESCE(c.name, l.name) AS customer_name,
               COALESCE(c.phone, l.phone) AS customer_phone,
               COALESCE(c.normalized_phone, l.normalized_phone) AS normalized_phone,
-              c.email AS customer_email,
+              COALESCE(c.email, l.email) AS customer_email,
               l.selected_button,
-              l.interested_service,
+              COALESCE(l.interested_service, l.meeting_topic) AS interested_service,
+              l.meeting_topic,
+              l.preferred_day,
+              l.preferred_time,
+              l.summary AS lead_summary,
+              l.source,
               l.lead_status,
               l.assigned_executive_id,
               l.assigned_at,
@@ -67,12 +79,14 @@ export async function GET() {
               ai_call.call_status AS ai_call_status,
               ai_call.recording_url AS ai_recording_url,
               ai_call.created_at AS ai_call_date,
-              ai_call.duration_seconds AS ai_call_duration
+              ai_call.duration_seconds AS ai_call_duration,
+              ai_call.summary AS ai_summary,
+              ai_call.transcript AS ai_transcript
             FROM leads l
             JOIN customers c ON c.id = l.customer_id
             LEFT JOIN sales_executives se ON se.id = l.assigned_executive_id
             LEFT JOIN LATERAL (
-              SELECT call_status, recording_url, created_at, duration_seconds
+              SELECT call_status, recording_url, created_at, duration_seconds, summary, transcript
               FROM call_records
               WHERE lead_id = l.id AND call_type = 'ai_outbound'
               ORDER BY created_at DESC
